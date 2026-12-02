@@ -4,16 +4,11 @@
  *  TEMPOS DE EXECUÇÃO
  *  Base: US Census 1990 | N=2458285 D=68 K=32 | 51 iterações | Google Colab (2 vCPUs, GPU Tesla T4)
  *
- *  Versão                          Tempo (s)    Speedup (T_seq / T_par)
- *  Sequencial                      280,251      1,00
- *  OpenMP  1 thread                269,507      1,04
- *  OpenMP  2 threads               190,014      1,47
- *  OpenMP  4 threads               188,793      1,48
- *  OpenMP  8 threads               189,655      1,48
- *  OpenMP 16 threads               193,955      1,44
- *  OpenMP 32 threads               195,540      1,43
- *  CUDA (somente kernels)            6,573      42,6
- *  CUDA (com transferências)         6,726      41,7
+*  Versão                      Tempo (s)   Speedup
+ *  Sequencial (Colab)          274.792     1,00
+ *  CUDA kernels (T4)             6,573     41,81
+ *  CUDA total   (T4)             6,726     40,86
+ *  (Sequencial no PC: 126,803 s -> speedup CUDA total de 18,9 entre máquinas)
  *
  *  MUDANÇAS PARA A PARALELIZAÇÃO
  *  [CUDA-1] ASSIGN: 1 thread por ponto (assign_kernel).
@@ -22,7 +17,8 @@
  *  [CUDA-4] Contagem de mudanças com __syncthreads_count + 1 atomicAdd por bloco.
  *  [CUDA-5] UPDATE: update_accum_kernel (atomicAdd em double) e finalize_kernel.
  *  [CUDA-6] Dados permanecem na GPU; só o contador "changed" volta ao host por iteração.
- */
+*/
+
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -91,7 +87,8 @@ __global__ void assign_kernel(const float *XT, const float *C, int *labels,
     int ch = 0;
 
     if (i < N) {
-        int best = 0; float bestd = 3.4e38f;
+        int best_cluster = 0; 
+        float best_dist = 3.4e38f;
         for (int k = 0; k < K; k++) {
             float dist = 0.f;
             for (int d = 0; d < D; d++) {
@@ -100,9 +97,13 @@ __global__ void assign_kernel(const float *XT, const float *C, int *labels,
 
                 dist += diff * diff;
             }
-            if (dist < bestd) { bestd = dist; best = k; }
+            if (dist < best_dist) { 
+                best_dist = dist; 
+                best_cluster = k; }
         }
-        if (labels[i] != best) { labels[i] = best; ch = 1; }
+        if (labels[i] != best_cluster) { 
+            labels[i] = best_cluster; 
+            ch = 1; }
     }
 
     int cnt = __syncthreads_count(ch);

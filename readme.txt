@@ -1,6 +1,6 @@
 =====================================================================
  K-MEANS PARALELO (OpenMP + CUDA)  -  Computacao Paralela
- Dupla: Ana Clara Lonczynski () e Rayssa Mell de Souza Silva (860210)
+ Dupla: Ana Clara Lonczynski (860668) e Rayssa Mell de Souza Silva (860210)
 =====================================================================
 
 1. ARQUIVOS
@@ -72,8 +72,13 @@ NAO entra no tempo medido.
 --------------------
  Plataforma: Google Colab
  CPU: 2 vCPUs (nproc = 2)          GPU: NVIDIA Tesla T4
- Todas as medicoes de uma mesma tabela foram feitas na mesma sessao.
- Numero de execucoes por medicao: ___ (tempo reportado: ______)
+
+  PC pessoal:
+    CPU(s):                                    16
+    CPU(s) MHz de escala:                      75%
+    CPU(s) de nó0 NUMA:                        0-15
+    gcc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0
+
 
 7. RESULTADOS (tempo do K-means em segundos; speedup = T_seq / T_par)
 ----------------------------------------------------------------------

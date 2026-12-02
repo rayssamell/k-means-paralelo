@@ -1,9 +1,12 @@
 /*
  *  K-MEANS - VERSÃO SEQUENCIAL
+ *  Compilar : gcc -O3 -march=native -o kmeans_seq kmeans_seq.c -lm
+ *  Executar : ./kmeans_seq <arquivo.csv> <K> <max_iter> [colunas_a_ignorar]
  *
- *  Base: US Census 1990 | N=2458285 D=68 K=32 | 51 iterações | Google Colab
- *  Tempo sequencial: 280,251 s
+ *  Base: US Census 1990 | N=2458285 D=68 K=32 | 51 iterações | SSE=1.616081e+08
+ *  Tempo sequencial PC: 126,803 s   (no Google Colab: 274.792 s)
  */
+
 #define _GNU_SOURCE
 #include <stdio.h>
 #include <stdlib.h>
@@ -91,8 +94,8 @@ static int kmeans(const float *X, int N, int D, int K, int max_iter,
 
         for (int i = 0; i < N; i++) {
             const float *x = &X[(size_t)i * D];
-            int best = 0;
-            float bestd = 3.4e38f;
+            int best_cluster = 0;
+            float best_dist = 3.4e38f;
 
             for (int k = 0; k < K; k++) {
                 const float *c = &C[(size_t)k * D];
@@ -102,15 +105,15 @@ static int kmeans(const float *X, int N, int D, int K, int max_iter,
                     dist += diff * diff;
                 }
 
-                if (dist < bestd) { bestd = dist; best = k; }
+                if (dist < best_dist) { best_dist = dist; best_cluster = k; }
             }
 
-            if (labels[i] != best) {
-                labels[i] = best;
+            if (labels[i] != best_cluster) {
+                labels[i] = best_cluster;
                 changed++;
             }
-            counts[best]++;
-            double *s = &sums[(size_t)best * D];
+            counts[best_cluster]++;
+            double *s = &sums[(size_t)best_cluster * D];
             for (int d = 0; d < D; d++) s[d] += x[d];
         }
 

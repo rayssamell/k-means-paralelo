@@ -4,16 +4,14 @@
  *  TEMPOS DE EXECUÇÃO
  *  Base: US Census 1990 | N=2458285 D=68 K=32 | 51 iterações | Google Colab (2 vCPUs, GPU Tesla T4)
  *
- *  Versão                          Tempo (s)    Speedup (T_seq / T_par)
- *  Sequencial                      280,251      1,00
- *  OpenMP  1 thread                269,507      1,04
- *  OpenMP  2 threads               190,014      1,47
- *  OpenMP  4 threads               188,793      1,48
- *  OpenMP  8 threads               189,655      1,48
- *  OpenMP 16 threads               193,955      1,44
- *  OpenMP 32 threads               195,540      1,43
- *  CUDA (somente kernels)            6,573      42,6
- *  CUDA (com transferências)         6,726      41,7
+ *  Versão                      Tempo (s)   Speedup (T_seq / T_par)
+ *  Sequencial (PC)             126,803     1,00
+ *  OpenMP  1 thread            128,482     0,99
+ *  OpenMP  2 threads            68,799     1,84
+ *  OpenMP  4 threads            37,030     3,42
+ *  OpenMP  8 threads            22,482     5,64
+ *  OpenMP 16 threads            18,179     6,98
+ *  OpenMP 32 threads            17,522     7,24
  *
  *  MUDANÇAS PARA A PARALELIZAÇÃO
  *  [PAR-1] Laço sobre os N pontos (ASSIGN + acumulação) paralelizado com "parallel for".
@@ -93,7 +91,8 @@ static int kmeans(const float *X, int N, int D, int K, int max_iter,
         for (int i = 0; i < N; i++) {
 
             const float *x = &X[(size_t)i * D];
-            int best = 0; float bestd = 3.4e38f;
+            int best_cluster = 0; 
+            float best_dist = 3.4e38f;
 
             for (int k = 0; k < K; k++) {
                 const float *c = &C[(size_t)k * D];
@@ -102,13 +101,17 @@ static int kmeans(const float *X, int N, int D, int K, int max_iter,
                     float diff = x[d] - c[d];
                     dist += diff * diff;
                 }
-                if (dist < bestd) { bestd = dist; best = k; }
+                if (dist < best_dist) { 
+                    best_dist = dist; 
+                    best_cluster = k; }
             }
 
-            if (labels[i] != best) { labels[i] = best; changed++; }
+            if (labels[i] != best_cluster) { 
+                labels[i] = best_cluster; 
+                changed++; }
 
-            counts[best]++;
-            double *s = &sums[(size_t)best * D];
+            counts[best_cluster]++;
+            double *s = &sums[(size_t)best_cluster * D];
             for (int d = 0; d < D; d++) s[d] += x[d];
         }
 
