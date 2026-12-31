@@ -15,12 +15,14 @@
 
 #define MAXC 4096
 
+// Medir tempo
 static double now(void) {
     struct timespec t;
     clock_gettime(CLOCK_MONOTONIC, &t);
     return t.tv_sec + t.tv_nsec * 1e-9;
 }
 
+// Carregar CSV
 static float *load_csv(const char *path, int skip, int *n_out, int *d_out) {
     FILE *f = fopen(path, "r");
     if (!f) { perror(path); exit(1); }

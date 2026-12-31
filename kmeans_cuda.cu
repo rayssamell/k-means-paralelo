@@ -5,7 +5,7 @@
  *  Base: US Census 1990 | N=2458285 D=68 K=32 | 51 iterações | Google Colab (2 vCPUs, GPU Tesla T4)
  *
 *  Versão                      Tempo (s)   Speedup
- *  Sequencial (Colab)          274.792     1,00
+ *  Sequencial (Colab)          274.792      1,00
  *  CUDA kernels (T4)             6,573     41,81
  *  CUDA total   (T4)             6,726     40,86
  *  (Sequencial no PC: 126,803 s -> speedup CUDA total de 18,9 entre máquinas)

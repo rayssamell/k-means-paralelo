@@ -19,8 +19,8 @@
  *          (inclusive sobre arrays), sem atomic/critical.
  *  [PAR-3] schedule(static): custo por ponto uniforme.
  *  [PAR-4] labels[i] escrito só pela thread dona de i; C é somente leitura.
- *  [PAR-5] UPDATE (K*D operações) mantido sequencial.
- *  [PAR-6] Número de threads definido pelo argumento [threads].
+ *  [PAR-5] UPDATE (K*D operações) mantido sequencial
+ *  [PAR-6] Número de threads definido pelo argumento [threads]
  */
 #define _GNU_SOURCE
 #include <stdio.h>

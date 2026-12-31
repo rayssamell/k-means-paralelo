@@ -1,6 +1,5 @@
 =====================================================================
  K-MEANS PARALELO (OpenMP + CUDA)  -  Computacao Paralela
- Dupla: Ana Clara Lonczynski (860668) e Rayssa Mell de Souza Silva (860210)
 =====================================================================
 
 1. ARQUIVOS
